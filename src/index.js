@@ -2583,8 +2583,8 @@ client.on("interactionCreate", async (interaction) => {
       return interaction.reply("You already have an account.");
     } else {
       user = await User.create({
-        discordId: message.author.id,
-        username: message.author.username,
+        discordId: interaction.user.id,
+        username: interaction.user.username,
         balance: 0,
         lastDailyCollected: null,
         lastClaimCollected: null,
@@ -3118,9 +3118,13 @@ async function handlePayCommand(message, args) {
 async function getBalanceLeaderboard() {
   const leaderboard = await User.find().sort({ balance: -1 }).limit(10);
 
+  if (!leaderboard.length) {
+    return "The leaderboard is currently empty.";
+  }
+
   let leaderboardString = "";
   leaderboard.forEach((user, index) => {
-    const username = user.username;
+    const username = user.username || `Unknown User (${user.discordId})`;
     const balance = user.balance.toFixed(2);
 
     leaderboardString += `${index + 1}\. **${username}:** $${balance}\n`;
@@ -3535,6 +3539,10 @@ async function updateKGBPrice() {
   setInterval(async () => {
     try {
       const stock = await KingBotStock.findOne({ symbol: "KGB" });
+      if (!stock) {
+        console.warn("KGB stock not found in MongoDB. Skipping price update.");
+        return;
+      }
 
       const drift = 0.0000003;
 
@@ -4031,14 +4039,16 @@ client.on("messageCreate", async (message) => {
   }
 });
 
-//Keep at bottom.
-initializeKGBStock().then(updateKGBPrice);
-
 (async () => {
   try {
     mongoose.set("strictQuery", false);
     await mongoose.connect(process.env.MONGODB_URI, { connectTimeoutMS: 60000 });
-    console.log("Connected to DB.");
+    console.log(
+      `Connected to MongoDB database "${mongoose.connection.name}" using collection "${User.collection.name}".`
+    );
+
+    await initializeKGBStock();
+    await updateKGBPrice();
 
     client.login(process.env.TOKEN);
   } catch (error) {

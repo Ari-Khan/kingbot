@@ -17,17 +17,17 @@
   "author": "Ari Khan",
   "license": "MIT",
   "dependencies": {
-    "@google/genai": "^1.41.0",
+    "@google/genai": "^3.12.0",
     "discord.js": "^14.22.1",
-    "dotenv": "^17.3.1",
+    "dotenv": "^18.0.10",
     "fs-extra": "^11.3.3",
     "mongoose": "^9.2.1",
     "node-fetch": "^3.3.2",
     "node.js": "^0.0.1-security",
     "nodemon": "^3.1.10",
     "ollama": "^0.6.3",
-    "openai": "^6.22.0",
-    "yahoo-finance2": "^3.13.0"
+    "openai": "^7.82.1",
+    "yahoo-finance2": "^4.1.0"
   },
   "allowScripts": {
     "@google/genai@1.52.0": true,
