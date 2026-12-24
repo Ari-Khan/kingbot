@@ -1463,7 +1463,7 @@ client.on("messageCreate", async (message) => {
     const stockData = await fetchStockData(symbol);
 
     if (!stockData) {
-      return message.reply("Unable to fetch stock information. Please try again later.");
+      return message.reply("Unable to fetch stock information. Please verify that the stock symbol is correct or try again later.");
     }
 
     let response = `**${stockData.name} (${symbol}):** \n**Current Price:** $${stockData.price} (${stockData.currency})`;
@@ -4042,7 +4042,10 @@ client.on("messageCreate", async (message) => {
 (async () => {
   try {
     mongoose.set("strictQuery", false);
-    await mongoose.connect(process.env.MONGODB_URI, { connectTimeoutMS: 60000 });
+    await mongoose.connect(process.env.MONGODB_URI, {
+      connectTimeoutMS: 60000,
+      dbName: process.env.MONGODB_DB_NAME || "kingbotDatabase",
+    });
     console.log(
       `Connected to MongoDB database "${mongoose.connection.name}" using collection "${User.collection.name}".`
     );
