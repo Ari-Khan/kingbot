@@ -1406,14 +1406,6 @@ client.on("messageCreate", async (message) => {
       }
       portfolioMessage += `\n`;
 
-      portfolioMessage += `**Net Worth:** ${(user.balance + totalPortfolioValue["USD"]).toFixed(2)} USD`;
-      for (const currency in totalPortfolioValue) {
-        if (currency !== "USD") {
-          portfolioMessage += ` + ${totalPortfolioValue[currency].toFixed(2)} ${currency}`;
-        }
-      }
-      portfolioMessage += `\n`;
-
       portfolioMessage += `**Balance:** ${user.balance.toFixed(2)} USD`;
 
       user.currencies.forEach((amount, currency) => {
@@ -1421,6 +1413,22 @@ client.on("messageCreate", async (message) => {
           portfolioMessage += ` + ${amount.toFixed(2)} ${currency}`;
         }
       });
+
+      const totalNetWorth = {
+        ...totalPortfolioValue,
+        USD: totalPortfolioValue.USD + user.balance,
+      };
+      user.currencies.forEach((amount, currency) => {
+        totalNetWorth[currency] = (totalNetWorth[currency] || 0) + amount;
+      });
+
+      portfolioMessage += `\n**Net Worth:** ${totalNetWorth.USD.toFixed(2)} USD`;
+      for (const currency in totalNetWorth) {
+        if (currency !== "USD") {
+          portfolioMessage += ` + ${totalNetWorth[currency].toFixed(2)} ${currency}`;
+        }
+      }
+      portfolioMessage += `\n`;
 
       const messageChunks = chunkText(portfolioMessage);
       for (const chunk of messageChunks) {
