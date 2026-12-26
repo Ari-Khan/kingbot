@@ -1,6 +1,6 @@
 {
   "name": "discord-bot",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "description": "KingBot Discord Bot.",
   "main": "src/index.js",
